@@ -101,6 +101,20 @@ def _validate_video_url(value: str) -> str:
     return value
 
 
+def _video_download_failure_message(error: Exception) -> str:
+    message = str(error).casefold().replace("’", "'")
+    if "confirm you're not a bot" in message:
+        return (
+            "YouTube blocked this request with an automated-traffic check. "
+            "SOMTIK AI cannot bypass that restriction. Upload the audio or video "
+            "file instead, or try a URL that is publicly downloadable."
+        )
+    return (
+        "Could not download audio from that video. Check that it is public and "
+        "supported, then review the backend logs."
+    )
+
+
 def _validate_language(language: str) -> None:
     if language != "auto" and not LANGUAGE_PATTERN.fullmatch(language):
         raise HTTPException(status_code=422, detail="Choose a valid language code.")
@@ -156,7 +170,7 @@ def _download_video(
         logger.exception("Video URL download failed")
         raise HTTPException(
             status_code=502,
-            detail="Could not download audio from that video. Check that it is public and supported, then review the backend logs.",
+            detail=_video_download_failure_message(error),
         ) from error
 
     if not media_path.is_file():

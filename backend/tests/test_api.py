@@ -3,6 +3,16 @@ from fastapi.testclient import TestClient
 from backend.app import ai, main
 
 
+def test_video_download_explains_youtube_bot_check() -> None:
+    message = main._video_download_failure_message(
+        RuntimeError("Sign in to confirm you’re not a bot.")
+    )
+
+    assert "automated-traffic check" in message
+    assert "cannot bypass" in message
+    assert "Upload the audio or video file" in message
+
+
 def test_health_check() -> None:
     with TestClient(main.app) as client:
         response = client.get("/api/health")

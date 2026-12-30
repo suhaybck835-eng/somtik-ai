@@ -60,6 +60,8 @@ Ollama should be available at `http://127.0.0.1:11434`; if it is not already run
 
 `/api/transcribe` accepts MP3, WAV, MP4, M4A, WEBM and MPEG media uploads, or a public video URL from YouTube, TikTok, Facebook or Instagram. URL downloads use `yt-dlp`; platform restrictions and access limitations still apply. Only submit media you have permission to process.
 
+Some YouTube requests are blocked by YouTube's automated-traffic check when made from cloud hosting. SOMTIK AI does not bypass that check; upload the audio/video file or use a URL that is publicly downloadable instead.
+
 Transcription uses the local Whisper model with greedy decoding (`beam_size=1`), one best candidate, CPU int8 by default, VAD and direct audio decoding from the selected audio track. Automatic language detection and timestamped segments come from the transcription result. Job events report model loading, download, decoding and segment-based progress; model loading and downloads may not produce a smooth percentage. The current speech model does not identify speakers, so speaker labels are only shown if a future diarization service returns them.
 
 Transcripts are currently held in backend process memory, not a database; restarting the backend clears them. The backend binds to loopback by default and is a local-development integration, not production-ready authentication, multi-user isolation, persistence, or hardened public upload infrastructure. Keep any future provider credentials in `backend\.env` (ignored by Git), never in Vite `VITE_*` variables or frontend code.

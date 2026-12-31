@@ -265,6 +265,7 @@ function ProgressIndicator({ progress }) {
 function Hero({ language, setLanguage, onTranscript, notify, progress, onProgress, isBusy, onBusyChange }) {
   const [url, setUrl] = useState('')
   const [loading, setLoading] = useState(false)
+  const [uploadFallback, setUploadFallback] = useState(false)
 
   async function submitUrl(event) {
     event.preventDefault()
@@ -287,7 +288,11 @@ function Hero({ language, setLanguage, onTranscript, notify, progress, onProgres
       notify('Your transcript is ready.', 'success')
       document.querySelector('#transcript-workspace')?.scrollIntoView({ behavior: 'smooth' })
     } catch (error) {
-      notify(error.message || 'The transcription request failed.', 'error')
+      if (error.message?.includes('automated-traffic check')) {
+        setUploadFallback(true)
+      } else {
+        notify(error.message || 'The transcription request failed.', 'error')
+      }
     } finally {
       setLoading(false)
       onBusyChange(false)
@@ -333,7 +338,10 @@ function Hero({ language, setLanguage, onTranscript, notify, progress, onProgres
                 id="video-url"
                 type="url"
                 value={url}
-                onChange={(event) => setUrl(event.target.value)}
+                onChange={(event) => {
+                  setUrl(event.target.value)
+                  setUploadFallback(false)
+                }}
                 placeholder="Paste your video link here..."
                 autoComplete="url"
               />
@@ -360,6 +368,12 @@ function Hero({ language, setLanguage, onTranscript, notify, progress, onProgres
             </button>
             <ProgressIndicator progress={progress} />
           </form>
+          {uploadFallback && (
+            <div className="upload-fallback" role="status" aria-live="polite">
+              <p>YouTube did not allow the server to access this video. Upload its audio or video file to get a real transcript.</p>
+              <a href="#workspace">Go to file upload <ArrowDown size={12} /></a>
+            </div>
+          )}
           <div className="upload-hint">
             <span>Have a file instead?</span> <a href="#workspace">Upload MP3, WAV or MP4 <ArrowDown size={12} /></a>
           </div>

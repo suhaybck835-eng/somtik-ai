@@ -288,7 +288,10 @@ function Hero({ language, setLanguage, onTranscript, notify, progress, onProgres
       notify('Your transcript is ready.', 'success')
       document.querySelector('#transcript-workspace')?.scrollIntoView({ behavior: 'smooth' })
     } catch (error) {
-      if (error.message?.includes('automated-traffic check')) {
+      if (
+        error.message?.includes('automated-traffic check')
+        || error.message?.includes('Could not download audio from that video')
+      ) {
         setUploadFallback(true)
       } else {
         notify(error.message || 'The transcription request failed.', 'error')
@@ -370,7 +373,7 @@ function Hero({ language, setLanguage, onTranscript, notify, progress, onProgres
           </form>
           {uploadFallback && (
             <div className="upload-fallback" role="status" aria-live="polite">
-              <p>YouTube did not allow the server to access this video. Upload its audio or video file to get a real transcript.</p>
+              <p>This platform did not let SOMTIK AI access the media from its link. It may be private or block downloads from cloud servers. Upload its audio or video file to get a real transcript.</p>
               <a href="#workspace">Go to file upload <ArrowDown size={12} /></a>
             </div>
           )}
